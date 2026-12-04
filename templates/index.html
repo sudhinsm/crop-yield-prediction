@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CropYield AI — Smart Crop Yield Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- A. Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="{{ url_for('home') }}" class="brand" aria-label="CropYield AI Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+          </svg>
+        </span>
+        <span class="brand-text">CropYield <strong>AI</strong></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-links" id="navMenu">
+        <a href="#home" class="nav-link">Home</a>
+        <a href="#prediction" class="nav-link">Prediction</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- B. Hero Section -->
+    <section id="home" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-badge">AgriTech Machine Learning Dashboard</span>
+          <h1>Smart Crop Yield Prediction</h1>
+          <p class="hero-subtitle">
+            Estimate agricultural productivity in tonnes per hectare using soil nutrients,
+            local weather patterns, and farm management practices powered by your trained
+            machine learning model.
+          </p>
+          <div class="hero-actions">
+            <a href="#prediction" class="btn btn-primary">Start Yield Prediction</a>
+            <a href="#about" class="btn btn-outline">Model Workflow</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric-chip">
+              <span class="metric-value">19</span>
+              <span class="metric-label">Agri-Climate Features</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value">7</span>
+              <span class="metric-label">Models Benchmarked</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-value">ton/ha</span>
+              <span class="metric-label">Yield Output Unit</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Agricultural-Themed Visual -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="visual-card">
+            <div class="visual-header">
+              <span class="status-dot {{ 'dot-active' if model_ready else 'dot-warn' }}"></span>
+              <span>{{ 'Model Ready: ' + model_name if model_ready else 'Awaiting Model Artifact' }}</span>
+            </div>
+            <svg class="agri-illustration" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ECFDF5" />
+                  <stop offset="100%" stop-color="#D8F3DC" />
+                </linearGradient>
+                <linearGradient id="hillBack" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#74C69D" />
+                  <stop offset="100%" stop-color="#52B788" />
+                </linearGradient>
+                <linearGradient id="hillFront" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#2D6A4F" />
+                  <stop offset="100%" stop-color="#1B4332" />
+                </linearGradient>
+              </defs>
+              <rect width="360" height="220" rx="14" fill="url(#skyGrad)" />
+              <circle cx="292" cy="54" r="24" fill="#FDE68A" opacity="0.85" />
+              <circle cx="292" cy="54" r="34" fill="#FDE68A" opacity="0.28" />
+              <!-- Rolling fields -->
+              <path d="M0 150 Q90 112 180 142 T360 132 L360 220 L0 220 Z" fill="url(#hillBack)" opacity="0.85" />
+              <path d="M0 170 Q110 135 220 168 T360 158 L360 220 L0 220 Z" fill="url(#hillFront)" />
+              <!-- Subtle contour lines -->
+              <path d="M24 196 Q125 168 235 194 T348 188" stroke="#95D5B2" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65" />
+              <path d="M12 210 Q135 184 250 208 T355 202" stroke="#95D5B2" stroke-width="1.5" opacity="0.45" />
+              <!-- Data nodes -->
+              <g>
+                <rect x="26" y="30" width="128" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.94" />
+                <text x="40" y="49" fill="#52796F" font-size="10" font-family="Inter, sans-serif" font-weight="600">SOIL &amp; NUTRIENTS</text>
+                <text x="40" y="64" fill="#1B4332" font-size="12" font-family="Inter, sans-serif" font-weight="700">N · P · K · pH · C</text>
+              </g>
+              <g>
+                <rect x="180" y="84" width="146" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.94" />
+                <text x="194" y="103" fill="#52796F" font-size="10" font-family="Inter, sans-serif" font-weight="600">CLIMATE TELEMETRY</text>
+                <text x="194" y="118" fill="#1B4332" font-size="12" font-family="Inter, sans-serif" font-weight="700">Temp · Rain · Sun</text>
+              </g>
+            </svg>
+            <div class="visual-footer">
+              <span>StandardScaler + OneHotEncoder</span>
+              <span>19 Inputs &rarr; Yield (ton/ha)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- C & E. Prediction Section -->
+    <section id="prediction" class="prediction-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Crop Yield Estimator</h2>
+          <p>
+            Enter field measurements, climate observations, and farming parameters below to
+            generate an instant yield forecast.
+          </p>
+        </div>
+
+        <!-- Artifact Missing / Load Error Banner -->
+        {% if artifact_error %}
+        <div class="alert alert-error" role="alert">
+          <div class="alert-icon" aria-hidden="true">!</div>
+          <div>
+            <strong>Model Artifact Unavailable</strong>
+            <p>{{ artifact_error }}</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Validation / Runtime Error Banner -->
+        {% if errors %}
+        <div class="alert alert-error" role="alert" id="errorBox">
+          <div class="alert-icon" aria-hidden="true">!</div>
+          <div>
+            <strong>Please review the following input issues:</strong>
+            <ul class="error-list">
+              {% for err in errors %}
+              <li>{{ err }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- E. Prediction Result Section -->
+        {% if prediction is not none %}
+        <div class="result-card" id="resultCard" role="status" aria-live="polite">
+          <div class="result-main">
+            <span class="result-badge">Prediction Complete</span>
+            <h3>Estimated Crop Yield</h3>
+            <div class="result-value-row">
+              <span class="result-number">{{ "%.2f"|format(prediction) }}</span>
+              <span class="result-unit">Tonnes per Hectare (ton/ha)</span>
+            </div>
+            <p class="result-meta">
+              Generated using <strong>{{ model_name }}</strong> with saved training
+              preprocessing parameters.
+            </p>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-light" id="anotherPredictionBtn">
+              Make Another Prediction
+            </button>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Prediction Form -->
+        <form
+          action="{{ url_for('predict') }}"
+          method="POST"
+          class="prediction-form"
+          id="predictionForm"
+          novalidate
+        >
+          <!-- Section 1: Soil & Nutrient Information -->
+          <div class="form-card">
+            <div class="card-header">
+              <span class="step-badge">01</span>
+              <div>
+                <h3>Soil &amp; Nutrient Information</h3>
+                <p>Macronutrients, soil chemistry, moisture, organic carbon, and elevation.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="N">Nitrogen (N) <span class="unit-tag">kg/ha</span></label>
+                <input
+                  type="number"
+                  id="N"
+                  name="N"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 90"
+                  value="{{ form_values.get('N', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="P">Phosphorus (P) <span class="unit-tag">kg/ha</span></label>
+                <input
+                  type="number"
+                  id="P"
+                  name="P"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 42"
+                  value="{{ form_values.get('P', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="K">Potassium (K) <span class="unit-tag">kg/ha</span></label>
+                <input
+                  type="number"
+                  id="K"
+                  name="K"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 43"
+                  value="{{ form_values.get('K', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Soil_pH">Soil pH <span class="unit-tag">0 – 14</span></label>
+                <input
+                  type="number"
+                  id="Soil_pH"
+                  name="Soil_pH"
+                  step="any"
+                  min="0"
+                  max="14"
+                  placeholder="e.g., 6.5"
+                  value="{{ form_values.get('Soil_pH', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Soil_Moisture">Soil Moisture <span class="unit-tag">%</span></label>
+                <input
+                  type="number"
+                  id="Soil_Moisture"
+                  name="Soil_Moisture"
+                  step="any"
+                  min="0"
+                  max="100"
+                  placeholder="e.g., 35.0"
+                  value="{{ form_values.get('Soil_Moisture', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Organic_Carbon">Organic Carbon <span class="unit-tag">%</span></label>
+                <input
+                  type="number"
+                  id="Organic_Carbon"
+                  name="Organic_Carbon"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 1.2"
+                  value="{{ form_values.get('Organic_Carbon', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Altitude">Altitude <span class="unit-tag">meters</span></label>
+                <input
+                  type="number"
+                  id="Altitude"
+                  name="Altitude"
+                  step="any"
+                  min="-500"
+                  max="9000"
+                  placeholder="e.g., 250"
+                  value="{{ form_values.get('Altitude', '') }}"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Weather & Climate Information -->
+          <div class="form-card">
+            <div class="card-header">
+              <span class="step-badge">02</span>
+              <div>
+                <h3>Weather &amp; Climate Information</h3>
+                <p>Ambient temperature, atmospheric moisture, rainfall, sunlight, and wind.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="Temperature">Temperature <span class="unit-tag">°C</span></label>
+                <input
+                  type="number"
+                  id="Temperature"
+                  name="Temperature"
+                  step="any"
+                  min="-50"
+                  max="65"
+                  placeholder="e.g., 26.4"
+                  value="{{ form_values.get('Temperature', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Humidity">Humidity <span class="unit-tag">%</span></label>
+                <input
+                  type="number"
+                  id="Humidity"
+                  name="Humidity"
+                  step="any"
+                  min="0"
+                  max="100"
+                  placeholder="e.g., 72.0"
+                  value="{{ form_values.get('Humidity', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Rainfall">Rainfall <span class="unit-tag">mm</span></label>
+                <input
+                  type="number"
+                  id="Rainfall"
+                  name="Rainfall"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 210.5"
+                  value="{{ form_values.get('Rainfall', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Sunlight_Hours">Sunlight Hours <span class="unit-tag">hrs/day</span></label>
+                <input
+                  type="number"
+                  id="Sunlight_Hours"
+                  name="Sunlight_Hours"
+                  step="any"
+                  min="0"
+                  max="24"
+                  placeholder="e.g., 7.5"
+                  value="{{ form_values.get('Sunlight_Hours', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Wind_Speed">Wind Speed <span class="unit-tag">km/h</span></label>
+                <input
+                  type="number"
+                  id="Wind_Speed"
+                  name="Wind_Speed"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 12.0"
+                  value="{{ form_values.get('Wind_Speed', '') }}"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: Farming & Agricultural Information -->
+          <div class="form-card">
+            <div class="card-header">
+              <span class="step-badge">03</span>
+              <div>
+                <h3>Farming &amp; Agricultural Information</h3>
+                <p>Crop inputs and categorical field attributes loaded from the trained encoder.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="Fertilizer_Used">Fertilizer Used <span class="unit-tag">kg/ha</span></label>
+                <input
+                  type="number"
+                  id="Fertilizer_Used"
+                  name="Fertilizer_Used"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 120.0"
+                  value="{{ form_values.get('Fertilizer_Used', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Pesticide_Used">Pesticide Used <span class="unit-tag">kg/ha</span></label>
+                <input
+                  type="number"
+                  id="Pesticide_Used"
+                  name="Pesticide_Used"
+                  step="any"
+                  min="0"
+                  placeholder="e.g., 4.5"
+                  value="{{ form_values.get('Pesticide_Used', '') }}"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="Soil_Type">Soil Type</label>
+                <select id="Soil_Type" name="Soil_Type" required {{ 'disabled' if not dropdown_options['Soil_Type'] else '' }}>
+                  <option value="" disabled {{ 'selected' if not form_values.get('Soil_Type') else '' }}>
+                    {{ 'Select Soil Type' if dropdown_options['Soil_Type'] else 'Unavailable (model not loaded)' }}
+                  </option>
+                  {% for option in dropdown_options['Soil_Type'] %}
+                  <option value="{{ option }}" {{ 'selected' if form_values.get('Soil_Type') == option else '' }}>
+                    {{ option }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="Region">Region</label>
+                <select id="Region" name="Region" required {{ 'disabled' if not dropdown_options['Region'] else '' }}>
+                  <option value="" disabled {{ 'selected' if not form_values.get('Region') else '' }}>
+                    {{ 'Select Region' if dropdown_options['Region'] else 'Unavailable (model not loaded)' }}
+                  </option>
+                  {% for option in dropdown_options['Region'] %}
+                  <option value="{{ option }}" {{ 'selected' if form_values.get('Region') == option else '' }}>
+                    {{ option }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="Season">Season</label>
+                <select id="Season" name="Season" required {{ 'disabled' if not dropdown_options['Season'] else '' }}>
+                  <option value="" disabled {{ 'selected' if not form_values.get('Season') else '' }}>
+                    {{ 'Select Season' if dropdown_options['Season'] else 'Unavailable (model not loaded)' }}
+                  </option>
+                  {% for option in dropdown_options['Season'] %}
+                  <option value="{{ option }}" {{ 'selected' if form_values.get('Season') == option else '' }}>
+                    {{ option }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="Crop_Type">Crop Type</label>
+                <select id="Crop_Type" name="Crop_Type" required {{ 'disabled' if not dropdown_options['Crop_Type'] else '' }}>
+                  <option value="" disabled {{ 'selected' if not form_values.get('Crop_Type') else '' }}>
+                    {{ 'Select Crop Type' if dropdown_options['Crop_Type'] else 'Unavailable (model not loaded)' }}
+                  </option>
+                  {% for option in dropdown_options['Crop_Type'] %}
+                  <option value="{{ option }}" {{ 'selected' if form_values.get('Crop_Type') == option else '' }}>
+                    {{ option }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="Irrigation_Type">Irrigation Type</label>
+                <select id="Irrigation_Type" name="Irrigation_Type" required {{ 'disabled' if not dropdown_options['Irrigation_Type'] else '' }}>
+                  <option value="" disabled {{ 'selected' if not form_values.get('Irrigation_Type') else '' }}>
+                    {{ 'Select Irrigation Type' if dropdown_options['Irrigation_Type'] else 'Unavailable (model not loaded)' }}
+                  </option>
+                  {% for option in dropdown_options['Irrigation_Type'] %}
+                  <option value="{{ option }}" {{ 'selected' if form_values.get('Irrigation_Type') == option else '' }}>
+                    {{ option }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- D. Prediction Button -->
+          <div class="submit-wrapper">
+            <button
+              type="submit"
+              class="btn btn-predict"
+              id="predictBtn"
+              {{ 'disabled' if not model_ready else '' }}
+            >
+              <span class="btn-spinner" id="btnSpinner" aria-hidden="true"></span>
+              <span id="btnText">Predict Crop Yield</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <!-- <section id="about" class="about-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>About the Machine Learning Pipeline</h2>
+          <p>
+            Built directly on top of the preprocessing objects and best-performing regression
+            model exported from <code>crop_yield.ipynb</code>.
+          </p>
+        </div>
+
+        <div class="about-grid">
+          <article class="info-card">
+            <h3>Saved Preprocessing</h3>
+            <p>
+              Numerical features (14) are transformed using the saved
+              <code>StandardScaler</code>, and categorical features (5) are encoded using the
+              saved <code>OneHotEncoder</code> without refitting on incoming user inputs.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h3>Model Selection</h3>
+            <p>
+              Seven models were trained and evaluated on an 80:20 train-test split using the
+              R² score: Linear Regression, Gradient Boosting (Baseline &amp; Tuned), Decision
+              Tree, KNN, Ridge Regression, and Random Forest.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h3>Active Artifact Status</h3>
+            <p>
+              {% if model_ready %}
+              Loaded <strong>{{ model_name }}</strong> from
+              <code>best_crop_yield_model.pkl</code> with
+              <strong>{{ feature_count }}</strong> ordered output features.
+              {% else %}
+              Waiting for <code>best_crop_yield_model.pkl</code> in the project root
+              directory to activate predictions and categorical dropdown options.
+              {% endif %}
+            </p>
+          </article>
+        </div>
+      </div>
+    </section> -->
+  </main>
+
+  <!-- F. Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>
+        <div class="footer-brand">CropYield AI</div>
+        <p class="footer-tagline">Machine Learning-Based Agricultural Prediction</p>
+      </div>
+      <div class="footer-info">
+        <p>Flask Web Application &bull; Powered by Scikit-learn, Pandas &amp; Joblib</p>
+        <p>Predicts agricultural yield in tonnes per hectare (ton/ha) across 19 features.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Mobile navigation toggle
+      const navToggle = document.getElementById("navToggle");
+      const navMenu = document.getElementById("navMenu");
+      if (navToggle && navMenu) {
+        navToggle.addEventListener("click", function () {
+          const expanded = navToggle.getAttribute("aria-expanded") === "true";
+          navToggle.setAttribute("aria-expanded", String(!expanded));
+          navMenu.classList.toggle("open");
+        });
+
+        navMenu.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            navToggle.setAttribute("aria-expanded", "false");
+            navMenu.classList.remove("open");
+          });
+        });
+      }
+
+      // Loading indicator on prediction submit
+      const form = document.getElementById("predictionForm");
+      const predictBtn = document.getElementById("predictBtn");
+      const btnText = document.getElementById("btnText");
+      if (form && predictBtn && btnText) {
+        form.addEventListener("submit", function () {
+          if (form.checkValidity()) {
+            predictBtn.classList.add("is-loading");
+            predictBtn.disabled = true;
+            btnText.textContent = "Predicting Crop Yield...";
+          }
+        });
+      }
+
+      // "Make Another Prediction" resets form and scrolls cleanly to first field
+      const anotherBtn = document.getElementById("anotherPredictionBtn");
+      if (anotherBtn && form) {
+        anotherBtn.addEventListener("click", function () {
+          form.querySelectorAll("input[type='number']").forEach(function (input) {
+            input.value = "";
+          });
+          form.querySelectorAll("select").forEach(function (select) {
+            select.selectedIndex = 0;
+          });
+          const resultCard = document.getElementById("resultCard");
+          if (resultCard) {
+            resultCard.style.display = "none";
+          }
+          const firstField = document.getElementById("N");
+          document.getElementById("prediction").scrollIntoView({ behavior: "smooth" });
+          if (firstField) {
+            firstField.focus({ preventScroll: true });
+          }
+        });
+      }
+
+      // Auto-scroll to result or error banner after form submission
+      const resultCard = document.getElementById("resultCard");
+      const errorBox = document.getElementById("errorBox");
+      if (resultCard) {
+        resultCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (errorBox) {
+        errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    })();
+  </script>
+</body>
+</html>
